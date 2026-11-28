@@ -57,6 +57,9 @@
     <ClCompile Include="..\..\..\test\Shared.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\test\testFileSink.cpp">
+      <Filter>Tests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\test\testLine.h">
@@ -148,6 +151,9 @@
     </ClInclude>
     <ClInclude Include="..\..\..\test\Shared.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\test\testFileSink.h">
+      <Filter>Tests</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
