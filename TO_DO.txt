@@ -3,6 +3,8 @@ TODO
 This file contains an imcomplete list of things to be done, not necessarily ordered by importance or urgence.
 -------------------------------------------------------------------------------------------------------------
 
+* update example app and README add samples of log file name with parameters %PID% and applogfile_{:%Y%m%d_%H%M}.log.
+
 * Add an example and description how to specify user owned placeholers and macros.
 
 * THash2 - think whether we need to specify storage class type for I1 parameter (like it is done for THashBase)
