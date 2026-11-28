@@ -21,18 +21,23 @@ void UtilsTest::tearDown ()
 void UtilsTest::testStringReplace1()
 {
 	std::string s = StringReplace("", "", "");
+	CPPUNIT_ASSERT_EQUAL(std::string(""), s);
 	CPPUNIT_ASSERT_EQUAL((size_t)0, s.size());
 }
 
 void UtilsTest::testStringReplace2()
 {
 	std::string s = StringReplace("", "a", "b");
+	CPPUNIT_ASSERT_EQUAL(std::string(""), s);
 	CPPUNIT_ASSERT_EQUAL((size_t)0, s.size());
 }
 
 void UtilsTest::testStringReplace3()
 {
-	std::string s = StringReplace("", "zzz", "bbb");
+	std::string s = StringReplace("", "zzz", "bb");
+	CPPUNIT_ASSERT_EQUAL((size_t)0, s.size());
+
+	s = StringReplace("", "z", "bb");
 	CPPUNIT_ASSERT_EQUAL((size_t)0, s.size());
 }
 
@@ -58,6 +63,50 @@ void UtilsTest::testStringReplace7()
 {
 	std::string s = StringReplace("gaaah vvvvb aa aaa hghg4aaa", "aaa", "");
 	CPPUNIT_ASSERT_EQUAL(std::string("gh vvvvb aa  hghg4"), s);
+}
+
+void UtilsTest::testStringReplace8()
+{
+	std::string s = StringReplace(" ", " ", " ");
+	CPPUNIT_ASSERT_EQUAL(std::string(" "), s);
+
+	s = StringReplace("a", "a", "b");
+	CPPUNIT_ASSERT_EQUAL(std::string("b"), s);
+	s = StringReplace("a", "b", "c");
+	CPPUNIT_ASSERT_EQUAL(std::string("a"), s);
+	s = StringReplace("aBb", "B", "c");
+	CPPUNIT_ASSERT_EQUAL(std::string("acb"), s);
+	s = StringReplace("aB4", "b", "c");
+	CPPUNIT_ASSERT_EQUAL(std::string("aB4"), s);
+	s = StringReplace("a", "aa", "b");
+	CPPUNIT_ASSERT_EQUAL(std::string("a"), s);
+	s = StringReplace("aaa", "a", "12");
+	CPPUNIT_ASSERT_EQUAL(std::string("121212"), s);
+	s = StringReplace("aaa", "a", "");
+	CPPUNIT_ASSERT_EQUAL(std::string(""), s);
+	s = StringReplace("aa", "aaa", "");
+	CPPUNIT_ASSERT_EQUAL(std::string("aa"), s);
+	s = StringReplace("(roma)", "roma", "andrey");
+	CPPUNIT_ASSERT_EQUAL(std::string("(andrey)"), s);
+	s = StringReplace("filename%PID%.log", "%PID%", "1234567890");
+	CPPUNIT_ASSERT_EQUAL(std::string("filename1234567890.log"), s);
+	s = StringReplace("%PID%filename%PID%.log%PID%", "%PID%", "123");
+	CPPUNIT_ASSERT_EQUAL(std::string("123filename123.log123"), s);
+	s = StringReplace("%PID%filename%PID%.log%PID%", "%PID%", "1234567");
+	CPPUNIT_ASSERT_EQUAL(std::string("1234567filename1234567.log1234567"), s);
+	s = StringReplace("%PID%filename%PID%.log%PID%", "%PID%", "12345");
+	CPPUNIT_ASSERT_EQUAL(std::string("12345filename12345.log12345"), s);
+	s = StringReplace("%PID%filename%PID%.log%PID%", "%PID%", "");
+	CPPUNIT_ASSERT_EQUAL(std::string("filename.log"), s);
+	s = StringReplace("aaaaaaaaa", "aa", "123");
+	CPPUNIT_ASSERT_EQUAL(std::string("123123123123a"), s);
+	s = StringReplace("aaaaaaaaa", "aaa", "123");
+	CPPUNIT_ASSERT_EQUAL(std::string("123123123"), s);
+	s = StringReplace("aaaaaaaaa", "aaaa", "123");
+	CPPUNIT_ASSERT_EQUAL(std::string("123123a"), s);
+	s = StringReplace("aaaaaaaaa", "aaaaa", "123");
+	CPPUNIT_ASSERT_EQUAL(std::string("123aaaa"), s);
+
 }
 
 void UtilsTest::testExtractFileName1()

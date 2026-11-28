@@ -13,12 +13,13 @@ class UtilsTest : public CPPUNIT_NS::TestFixture
   CPPUNIT_TEST_SUITE( UtilsTest );
   CPPUNIT_TEST( testStringReplace1 );
   CPPUNIT_TEST( testStringReplace2 );  
-  CPPUNIT_TEST( testStringReplace3 );  
-  CPPUNIT_TEST( testStringReplace4 );  
+  CPPUNIT_TEST( testStringReplace3 ); 
+  CPPUNIT_TEST( testStringReplace4 ); 
   CPPUNIT_TEST( testStringReplace5 );  
   CPPUNIT_TEST( testStringReplace6 );
   CPPUNIT_TEST( testStringReplace7 );
-  CPPUNIT_TEST( testExtractFileName1 );  
+  CPPUNIT_TEST( testStringReplace8 );
+  CPPUNIT_TEST( testExtractFileName1 );
   CPPUNIT_TEST( testExtractFileName2 );  
   CPPUNIT_TEST( testExtractFileName3 );  
   CPPUNIT_TEST( testExtractFileName4 );  
@@ -58,6 +59,7 @@ public:
     void testStringReplace5();
     void testStringReplace6();
     void testStringReplace7();
+    void testStringReplace8();
     void testExtractFileName1();
     void testExtractFileName2();
     void testExtractFileName3();
