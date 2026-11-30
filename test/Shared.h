@@ -3,12 +3,15 @@
 #include <string>
 #include <format>
 #include <filesystem>
-//#include <sys/types.h>
-#ifndef WIN32
+
+#ifdef WIN32
+
+#else
 #include <string.h>
 #include <sys/stat.h> //for mkdir()
 #include <unistd.h>
 #endif
+
 #include <cppunit/extensions/HelperMacros.h>
 
 
