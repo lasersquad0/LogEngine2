@@ -161,9 +161,10 @@ void LineTest::testLine11()
 	CPPUNIT_ASSERT_EQUAL(std::string("Line01-Jan-1970mama78903::07::24"), res);
 }
 
+// macro names are case INsensitive
 void LineTest::testLine12()
 {
-	Pattern line("testLine12 %DAte% %MSG% %time% #%THREAD");
+	Pattern line("testLine12 %DAte% %MsG% %time% #%THREAD");
 	LogEvent event(nullptr, "message", llCritical, 1, FixedTime);
 	
 	std::string res = line.Format(event);
