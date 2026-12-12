@@ -27,6 +27,7 @@ class TStreamTest : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testMemoryStream12);
     CPPUNIT_TEST(testMemoryStream13);
     CPPUNIT_TEST(testMemoryStream14);
+    CPPUNIT_TEST(testMemoryStream15);
     CPPUNIT_TEST(testFileStream1);
     CPPUNIT_TEST(testFileStream2);
     CPPUNIT_TEST(testMemoryStreamTCIString);
@@ -52,6 +53,7 @@ public:
     void testMemoryStream12();
     void testMemoryStream13();
     void testMemoryStream14();
+    void testMemoryStream15();
     void testMemoryStreamTCIString();
     void testFileStream1();
     void testFileStream2();

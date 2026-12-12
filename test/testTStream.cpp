@@ -825,3 +825,138 @@ void TStreamTest::testFileStream2()
 	//auto written = stream1.WriteLn("test string");
 	//CPPUNIT_ASSERT_EQUAL((size_t)13, written);
 }
+
+struct TestOp
+{
+	int SomeField;
+	std::string SomeStr;
+};
+
+// test all standard types with operators << and >>
+void TStreamTest::testMemoryStream15()
+{
+	TMemoryStream stream1(0); // allocate initial buffer zero bytes size
+	stream1 << 'F';   // char
+	stream1 << 42;    // int
+	stream1 << 111u;  // uint
+	stream1 << 123456789l;  // long
+	stream1 << 11ll;  // long long
+	stream1 << 999ul;  // unsigned long
+	stream1 << 42ull;  // unsigned long long
+	stream1 << "some ansi string";  // ANSI string
+	stream1 << "";  // empty string
+	stream1 << L'Я';  // wide char
+	stream1 << L"some wide string";  // wide string
+	stream1 << 3.3;  // double
+	stream1 << 1.01f;  // float
+	stream1 << 9.99L;  // long double
+	
+	char c;
+	stream1 >> c;
+	CPPUNIT_ASSERT_EQUAL('F', c);
+	int i;
+	stream1 >> i;
+	CPPUNIT_ASSERT_EQUAL(42, i);
+	uint ui;
+	stream1 >> ui;
+	CPPUNIT_ASSERT_EQUAL(111u, ui);
+	
+	long l;
+	stream1 >> l;
+	CPPUNIT_ASSERT_EQUAL(123456789l, l);
+
+	long long ll;
+	stream1 >> ll;
+	CPPUNIT_ASSERT_EQUAL(11ll, ll);
+
+	unsigned long ul;
+	stream1 >> ul;
+	CPPUNIT_ASSERT_EQUAL(999ul, ul);
+
+	unsigned long long ull;
+	stream1 >> ull;
+	CPPUNIT_ASSERT_EQUAL(42ull, ull);
+
+	const char astr[] = "some ansi string";
+	size_t len = strlen(astr);
+	for (size_t j = 0; j < len; j++)
+	{
+		stream1 >> c;
+		CPPUNIT_ASSERT_EQUAL(astr[j], c);
+	}
+	
+	wchar_t wc;
+	stream1 >> wc;
+	CPPUNIT_ASSERT_EQUAL(L'Я', wc);
+
+	const wchar_t wstr[] = L"some wide string";
+	len = wcslen(wstr);
+	for (size_t j = 0; j < len; j++)
+	{
+		stream1 >> wc;
+		CPPUNIT_ASSERT_EQUAL(wstr[j], wc);
+	}
+
+	double d;
+	stream1 >> d;
+	CPPUNIT_ASSERT_EQUAL(3.3, d);
+
+	float f;
+	stream1 >> f;
+	CPPUNIT_ASSERT_EQUAL(1.01f, f);
+
+	long double ld;
+	stream1 >> ld;
+	CPPUNIT_ASSERT_EQUAL(9.99L, ld);
+
+	int* pi = &i;
+	stream1 << pi;
+	double* pd = &d;
+	stream1 << pd;
+
+	int* pi2 = nullptr;
+	double* pd2 = nullptr;
+	stream1 >> pi2;
+	stream1 >> pd2;
+	CPPUNIT_ASSERT_EQUAL(pi, pi2);
+	CPPUNIT_ASSERT_EQUAL(pd, pd2);
+
+
+	char arr[100] = "dddd";
+	stream1 << arr;  // C array, operator<<(char*) will be called
+	char* arrr = arr;
+	stream1 << arrr;  // operator<<(char*) will be called
+
+	wchar_t warr[100] = L"WWW";
+	stream1 << warr;  // C array, , operator<<(wchar_t*) will be called
+	wchar_t* warrr = warr;
+	stream1 << warrr;  // , operator<<(wchar_t*) will be called
+
+	stream1 >> c;stream1 >> c;stream1 >> c;stream1 >> c; // reading "dddd" by symbols
+	stream1 >> c;stream1 >> c;stream1 >> c;stream1 >> c; // reading "dddd" again by symbols
+
+	stream1 >> wc;stream1 >> wc;stream1 >> wc; // reading "WWW" by symbols
+	stream1 >> wc;stream1 >> wc;stream1 >> wc; // reading "WWW" again by symbols
+
+	std::string atstr("std::string");
+	stream1 << atstr;  // std::string
+
+	std::wstring wtstr(L"std::Wstring");
+	stream1 << wtstr;  // std::wstring
+
+	for (size_t j = 0; j < atstr.size(); j++)
+	{
+		stream1 >> c;
+		CPPUNIT_ASSERT_EQUAL(atstr[j], c);
+	}
+
+	for (size_t j = 0; j < wtstr.size(); j++)
+	{
+		stream1 >> wc;
+		CPPUNIT_ASSERT_EQUAL(wtstr[j], wc);
+	}
+
+	//TestOp var{1, "str value"};
+	//stream1 << var;
+
+}
