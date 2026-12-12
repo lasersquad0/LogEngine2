@@ -82,6 +82,7 @@ void TStream::operator >>(wstring& Value)
 
 LOGENGINE_INLINE std::string TStream::ReadPString()
 {
+	//TODO str.size() is 64 bit, shall we save some memory and save size as unsigned int which is 32bit?
 	std::string res;
 	size_t i;
 	*this >> i;    // reading string size
@@ -90,8 +91,9 @@ LOGENGINE_INLINE std::string TStream::ReadPString()
 	return res;
 }
 
-LOGENGINE_INLINE void TStream::WritePString(std::string& str)
+LOGENGINE_INLINE void TStream::WritePString(const std::string& str)
 {
+	//TODO str.size() is 64 bit, shall we save some memory and save size as unsigned int which is 32bit?
 	*this << str.size();
 	*this << str.data();
 }
