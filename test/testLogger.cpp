@@ -58,67 +58,97 @@ void LoggerTest::testLog0()
 }
 
 // testing logger with StringSink 
+// testin default patterns for different log levels
 void LoggerTest::testLog1()
 {
 	Logger& logger = GetLogger("def"); // get "empty" logger (logger without any sinks)
+	CPPUNIT_ASSERT_EQUAL(0u, logger.SinkCount());
+
 	std::shared_ptr<StringSinkST> sink(new StringSinkST("strsink"));
 	logger.AddSink(sink);
+	CPPUNIT_ASSERT_EQUAL(1u, logger.SinkCount());
 
 	std::string s;
 	
 	logger.Log("$", llInfo);
 	s = sink->GetOutput();
 	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(" $"), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL(std::string("I "), s.substr(0, 2));
 
 	sink->Clear();
 	logger.Log("", llInfo);
 	s = sink->GetOutput();
 	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(" "), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL(std::string("I "), s.substr(0, 2));
 
 	sink->Clear();
 	logger.Log("testLog1info", llInfo);
 	s = sink->GetOutput();
 	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(" testLog1info"), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL(std::string("I "), s.substr(0, 2));
 
 	sink->Clear();
 	logger.Crit("testLog1critical");
 	s = sink->GetOutput();
 	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(" testLog1critical"), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL(std::string("*!* "), s.substr(0, 4));
 
 	sink->Clear();
 	logger.Error("testLog1error");
 	s = sink->GetOutput();
 	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(" testLog1error"), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL(std::string("E! "), s.substr(0, 3));
+
+	sink->Clear();
+	logger.Warn("testLog1warning");
+	s = sink->GetOutput();
+	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(" testLog1warning"), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL(std::string("W# "), s.substr(0, 3));
+
+	sink->Clear();
+	logger.Debug("testLog1debug"); // does not send anything here because log level=llInfo
+	s = sink->GetOutput();
+	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(""), s);
 	
 	sink->Clear();
 	logger.Trace("testLog1trace"); // does not send anything here because log level=llInfo
 	s = sink->GetOutput();
-	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(""), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(""), s);
+
+	logger.SetLogLevel(llTrace);
+	sink->Clear();
+	logger.Debug("testLog1debug"); // does not send anything here because log level=llInfo
+	s = sink->GetOutput();
+	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(" testLog1debug"), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL(std::string("D "), s.substr(0, 2));
 
 	sink->Clear();
-	logger.Trace("testLog1debug"); // does not send anything here because log level=llInfo
+	logger.Trace("testLog1trace"); // does not send anything here because log level=llInfo
 	s = sink->GetOutput();
-	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(""), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL_MESSAGE(s, std::string(" testLog1trace"), CutLogLine(s));
+	CPPUNIT_ASSERT_EQUAL(std::string("T "), s.substr(0, 2));
+
 }
 
 // testing logger with StringSink 
 void LoggerTest::testLog2()
 {
-	Logger& logg = GetLogger("testLog2");
+	Logger& logg = GetLogger("testLog2"); // get "empty" logger (logger without any sinks)
+	CPPUNIT_ASSERT_EQUAL(0u, logg.SinkCount());
 	std::shared_ptr<StringSinkMT> sink(new StringSinkMT("strsink"));
 	logg.AddSink(sink);
+	CPPUNIT_ASSERT_EQUAL(1u, logg.SinkCount());
 
 	std::string s;
 
 	logg.LogFmt(llWarning, "");
 	s = sink->GetOutput();
-	// Warn pattern contains # in the beginning which breaks CutLogLine(), removing it before passing to CutLogLine()
-	CPPUNIT_ASSERT_EQUAL(std::string(" "), CutLogLine(s.substr(1)));
+	CPPUNIT_ASSERT_EQUAL(std::string(" "), CutLogLine(s));
 
 	sink->Clear();
 	logg.LogFmt(llWarning, "testLog2warning");
 	s = sink->GetOutput();
-	CPPUNIT_ASSERT_EQUAL(std::string(" testLog2warning"), CutLogLine(s.substr(1)));
+	CPPUNIT_ASSERT_EQUAL(std::string(" testLog2warning"), CutLogLine(s));
 
 	sink->Clear();
 	logg.LogFmt(llError, "testLog2 {}.", "error");
@@ -145,11 +175,13 @@ void LoggerTest::testLog2()
 // testing logger with StringSink 
 void LoggerTest::testLog3()
 {
-	Logger& logg = GetLogger("testLog3");
+	Logger& logg = GetLogger("testLog3"); // get "empty" logger (logger without any sinks)
+	CPPUNIT_ASSERT_EQUAL(0u, logg.SinkCount());
 	std::shared_ptr<StringSinkST>sink1(new StringSinkST("strsink1"));
 	std::shared_ptr<StringSinkST>sink2(new StringSinkST("strsink2"));
 	logg.AddSink(sink1);
 	logg.AddSink(sink2);
+	CPPUNIT_ASSERT_EQUAL(2u, logg.SinkCount());
 
 	std::string s1,s2;
 
@@ -210,6 +242,8 @@ void LoggerTest::testLog3()
 void LoggerTest::testLog4()
 {
 	Logger& logg = GetLogger("testLog4");
+	CPPUNIT_ASSERT_EQUAL(0u, logg.SinkCount());
+
 	logg.SetLogLevel(llInfo);
 	std::shared_ptr<StringSinkST> sink1(new StringSinkST("strsink1"));
 	sink1->SetLogLevel(llError);
@@ -217,6 +251,7 @@ void LoggerTest::testLog4()
 	sink2->SetLogLevel(llDebug);
 	logg.AddSink(sink1);
 	logg.AddSink(sink2);
+	CPPUNIT_ASSERT_EQUAL(2u, logg.SinkCount());
 
 	std::string s1, s2;
 
@@ -296,8 +331,10 @@ void LoggerTest::testLogLocale()
 	Logger& logg = GetLogger("testLoggerWithLocale");
 	logg.Imbue(logLoc);
 	std::shared_ptr<StringSinkST> sink1(new StringSinkST("strsink1"));
+	CPPUNIT_ASSERT_EQUAL(0u, logg.SinkCount());
 	logg.AddSink(sink1);
 	logg.SetLogLevel(llDebug);
+	CPPUNIT_ASSERT_EQUAL(1u, logg.SinkCount());
 
 	std::string s1;
 
@@ -507,9 +544,7 @@ void LoggerTest::testLogStrategyNone()
 	
 	Logger& logger = GetLogger("StrategyNone");
 	std::shared_ptr<RotatingFileSinkST> rsink(new RotatingFileSinkST("rsNoneFileSink", fileName, 1024, rsNone));
-	//auto layout = new PatternLayout();
 	rsink->SetPattern("%TIME% : %MSG%");
-	//rsink->SetLayout(layout);
 	logger.AddSink(rsink);
 	
 	CPPUNIT_ASSERT_EQUAL(1024ull, rsink->GetMaxLogSize());
@@ -551,12 +586,12 @@ void LoggerTest::testLogStrategySingle()
 	remove((fileName + BackupExt).c_str());
 
 	Logger& logger = GetLogger("StrategySingle");
+	CPPUNIT_ASSERT_EQUAL(0u, logger.SinkCount());
 	std::shared_ptr<RotatingFileSinkMT> rsink(new RotatingFileSinkMT("rsSingle", fileName, 1024, rsSingle));
-	//auto layout = new PatternLayout();
 	rsink->SetPattern("%TIME% : %MSG%");
-	//rsink->SetLayout(layout);
 	logger.AddSink(rsink);
-	
+	CPPUNIT_ASSERT_EQUAL(1u, logger.SinkCount());
+
 	CPPUNIT_ASSERT_EQUAL(1024ull, rsink->GetMaxLogSize());
 	CPPUNIT_ASSERT_EQUAL(rsSingle, rsink->GetStrategy());
 	CPPUNIT_ASSERT_EQUAL(0ull, rsink->GetBytesWritten());
@@ -598,11 +633,14 @@ void LoggerTest::testLogStrategyTimeStamp()
 	remove(fileName.c_str());
 	
 	Logger& logger = GetLogger("StrategyTimeStamp");
+	CPPUNIT_ASSERT_EQUAL(0u, logger.SinkCount());
 	std::shared_ptr<RotatingFileSinkST> rsink(new RotatingFileSinkST("rsTimeStamp", fileName, 1024, rsTimeStamp));
-	auto layout = new PatternLayout();
-	layout->SetPattern("%TIME% : %MSG%");
-	rsink->SetLayout(layout);
+	//auto layout = new PatternLayout();
+	//layout->SetPattern("%TIME% : %MSG%");
+	//rsink->SetLayout(layout);
+	rsink->SetPattern("%TIME% : %MSG%");
 	logger.AddSink(rsink);
+	CPPUNIT_ASSERT_EQUAL(1u, logger.SinkCount());
 
 	CPPUNIT_ASSERT_EQUAL(1024ull, rsink->GetMaxLogSize());
 	CPPUNIT_ASSERT_EQUAL(rsTimeStamp, rsink->GetStrategy());
@@ -642,11 +680,14 @@ void LoggerTest::testLogStrategyBakNumber()
 	remove(fileName.c_str());
 
 	Logger& logger = GetLogger("StrategyBakNumber");
+	CPPUNIT_ASSERT_EQUAL(0u, logger.SinkCount());
 	std::shared_ptr<RotatingFileSinkST> rsink(new RotatingFileSinkST("rsNumbers", fileName, 1024, rsNumbers));
-	auto layout = new PatternLayout();
-	layout->SetPattern("%TIME% : %MSG%");
-	rsink->SetLayout(layout);
+	//auto layout = new PatternLayout();
+	//layout->SetPattern("%TIME% : %MSG%");
+	//rsink->SetLayout(layout);
+	rsink->SetPattern("%TIME% : %MSG%");
 	logger.AddSink(rsink);
+	CPPUNIT_ASSERT_EQUAL(1u, logger.SinkCount());
 
 	CPPUNIT_ASSERT_EQUAL(1024ull, rsink->GetMaxLogSize());
 	CPPUNIT_ASSERT_EQUAL(rsNumbers, rsink->GetStrategy());
@@ -707,13 +748,17 @@ void LoggerTest::testLogStrategyBakNumber()
 void LoggerTest::testLogStatistic()
 {
 	Logger& log = GetLogger("testLogStatistic");
+	CPPUNIT_ASSERT_EQUAL(0u, log.SinkCount());
+
 	log.SetLogLevel(llTrace);
 	std::shared_ptr<FileSinkMT> fsink(new FileSinkMT("fsink", LOG_FILES_FOLDER "testLogStatistic.log"));
 	fsink->SetLogLevel(llTrace);
-	auto layout = new PatternLayout();
-	layout->SetPattern("%TIME% : %MSG%");
-	fsink->SetLayout(layout);
+	//auto layout = new PatternLayout();
+	//layout->SetPattern("%TIME% : %MSG%");
+	//fsink->SetLayout(layout);
+	fsink->SetPattern("%TIME% : %MSG%");
 	log.AddSink(fsink);
+	CPPUNIT_ASSERT_EQUAL(1u, log.SinkCount());
 
 	CPPUNIT_ASSERT_EQUAL(0ull, fsink->GetMessageCounts()[llCritical]);
 	CPPUNIT_ASSERT_EQUAL(0ull, fsink->GetMessageCounts()[llError]);
@@ -756,6 +801,7 @@ void LoggerTest::testLogStatistic()
 
 }
 
+// request different file logger types with the same name
 void LoggerTest::testGetFileLogger()
 {
 	CPPUNIT_ASSERT_EQUAL(0u, LoggersCount());
@@ -763,15 +809,16 @@ void LoggerTest::testGetFileLogger()
 	CPPUNIT_ASSERT_EQUAL(1u, logger1.SinkCount());
 	CPPUNIT_ASSERT_EQUAL(1u, LoggersCount());
 
-	Logger& logger2 = GetFileLoggerMT("testGetFileLogger", "filename.log"); // already existing logger has returned
+	Logger& logger2 = GetFileLoggerMT("testGetFileLogger", "filename.log"); // existing logger has returned
 	CPPUNIT_ASSERT_EQUAL(1u, logger2.SinkCount());
 	CPPUNIT_ASSERT_EQUAL(1u, LoggersCount());
 
-	Logger& logger3 = GetFileLogger("testGetFileLogger", "filename2.log"); // already existing logger has returned (with old filename!!!)
+	Logger& logger3 = GetFileLogger("testGetFileLogger", "filename2.log"); // existing logger has returned (with old filename!!!)
 	CPPUNIT_ASSERT_EQUAL(1u, logger3.SinkCount());
 	CPPUNIT_ASSERT_EQUAL(1u, LoggersCount());
 }
 
+// request different stdout logger types with the same name
 void LoggerTest::testGetStdoutLogger()
 {
 	CPPUNIT_ASSERT_EQUAL(0u, LoggersCount());
@@ -779,16 +826,17 @@ void LoggerTest::testGetStdoutLogger()
 	CPPUNIT_ASSERT_EQUAL(1u, logger1.SinkCount());
 	CPPUNIT_ASSERT_EQUAL(1u, LoggersCount());
 
-	Logger& logger2 = GetStdoutLogger("testGetStdoutLogger"); // already existing logger has returned
+	Logger& logger2 = GetStdoutLogger("testGetStdoutLogger"); // existing logger has returned
 	CPPUNIT_ASSERT_EQUAL(1u, logger2.SinkCount());
 	CPPUNIT_ASSERT_EQUAL(1u, LoggersCount());
 
-	Logger& logger3 = GetStdoutLoggerMT("testGetStdoutLogger"); // already existing logger has returned
+	Logger& logger3 = GetStdoutLoggerMT("testGetStdoutLogger"); // existing logger has returned
 	CPPUNIT_ASSERT_EQUAL(1u, logger3.SinkCount());
 	CPPUNIT_ASSERT_EQUAL(1u, LoggersCount());
 
 }
 
+// request different stderr logger types with the same name
 void LoggerTest::testGetStderrLogger()
 {
 	CPPUNIT_ASSERT_EQUAL(0u, LoggersCount());
@@ -796,11 +844,11 @@ void LoggerTest::testGetStderrLogger()
 	CPPUNIT_ASSERT_EQUAL(1u, logger1.SinkCount());
 	CPPUNIT_ASSERT_EQUAL(1u, LoggersCount());
 
-	Logger& logger2 = GetStderrLogger("testGetStderrLogger"); // already existing logger has returned
+	Logger& logger2 = GetStderrLogger("testGetStderrLogger"); // existing logger has returned
 	CPPUNIT_ASSERT_EQUAL(1u, logger2.SinkCount());
 	CPPUNIT_ASSERT_EQUAL(1u, LoggersCount());
 
-	Logger& logger3 = GetStderrLogger("testGetStderrLogger"); // already existing logger has returned 
+	Logger& logger3 = GetStderrLogger("testGetStderrLogger"); // existing logger has returned 
 	CPPUNIT_ASSERT_EQUAL(1u, logger3.SinkCount());
 	CPPUNIT_ASSERT_EQUAL(1u, LoggersCount());
 }
