@@ -56,6 +56,8 @@ private:
 	std::string whatText;
 };
 
+class TStream;
+using TStreamManip = TStream& (*)(TStream&);
 
 class TStream
 {
@@ -71,60 +73,61 @@ public:
 	//virtual int ReadChar();
 	//virtual int ReadWChar();
 	virtual std::string ReadPString();
-	virtual void WritePString(std::string& str);
+	virtual void WritePString(const std::string& str);
 	virtual bool Eof() { return FEOF; }
+
+	TStream& operator<<(TStreamManip manip)
+	{
+		return manip(*this);
+	}
 
 	template<class R>
 	void operator >>(R& Value)
 	{
-		//static_assert(std::is_integral<R>::value || std::is_floating_point<R>::value); // template works only for integral types + float types
 		if constexpr (std::is_integral<R>::value || std::is_floating_point<R>::value)
 		{
 			if (Read(&Value, sizeof(Value)) != sizeof(Value)) // integral type needs to be read in full, that is why we throw an exception if not.
+				throw IOException("End of stream reached!");
+		}
+		else if constexpr (std::is_pointer<R>::value)
+		{
+			if (Read(&Value, sizeof(Value)) != sizeof(Value)) // pointer type also needs to be read in full, we throw an exception if not.
 				throw IOException("End of stream reached!");
 		}
 		else if constexpr (std::is_base_of<std::basic_string<typename R::value_type, typename R::traits_type>, R>::value)
 		{
 			Value = ReadString<R>();
 		}
-
+		else 
+			static_assert(false, "Type is not supported");
 	}
 
 	template<typename W>
 	TStream& operator <<(const W& Value)
 	{
-		//static_assert(std::is_integral<W>::value || std::is_floating_point<W>::value); // template works only for integral types + float types
-
 		if constexpr (std::is_integral<W>::value || std::is_floating_point<W>::value)
 		{
 			Write(&Value, sizeof(Value));
 		}
-		/*else if constexpr (std::is_same_v<W, wchar_t*>)
+		else if constexpr (std::is_pointer<W>::value)
 		{
-			auto len = wcslen(Value) * sizeof(wchar_t);
-			if (Write(Value, len) != len)
-				throw IOException("Cannot write to the stream.");
+			Write(&Value, sizeof(Value));
 		}
-		else if (std::is_integral<std::remove_pointer<W>>::value) // W is a pointer to integral type
-		{
-		}*/
 		else if constexpr (std::is_base_of<std::basic_string<typename W::value_type, typename W::traits_type>, W>::value)
 		{
 			Write(Value.data(), Value.size() * sizeof(typename W::value_type));
-
-			// why do we write endline on each operator<< call????????
-			//W endL;
-			//BUILD_ENDL(endL);
-			//Write(endL.data(), endL.size() * sizeof(W::value_type));
 		}
+		else
+			static_assert(false, "Type is not supported");
 
 		return *this;
 	}
 
-	template<typename CharT, typename Traits>
-	TStream& operator<<(std::basic_ostream<CharT, Traits>& (*manip)(std::basic_ostream<CharT, Traits>&))
+	//template<typename CharT/*, typename Traits*/>
+	/*TStream& operator<<(std::basic_ostream<CharT>& (*manip)(std::basic_ostream<CharT>&))
 	{
-		if (manip == std::endl<CharT, Traits>) {
+		if (manip == std::endl<CharT>) 
+		{
 			// Your custom logic for endl goes here
 			*this << '\n';
 			this->Flush();
@@ -135,7 +138,7 @@ public:
 		}
 		
 		return *this;
-	}
+	}*/
 
 	template<typename R>
 	int ReadChar()
@@ -191,6 +194,14 @@ public:
 	//void operator >>(std::string& Value);
 	//void operator >>(std::wstring& Value);
 };
+
+// implementation of manipulator
+inline TStream& endl(TStream& stream)
+{
+	stream << EndLineChar;
+    stream.Flush(); // because we write end line char
+	return stream;
+}
 
 #define DEFAULT_BUF_SIZE 1024
 
