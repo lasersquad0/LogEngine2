@@ -52,8 +52,8 @@ public:
 
 	void endTestRun(CppUnit::Test* test, CppUnit::TestResult*) 
 	{
-		std::cout << "Run Tests   :" << test->countTestCases() << std::endl;
-		std::cout << "Failed Tests:" << m_failedTestCnt << std::endl;
+		std::cout << "Run Tests    : " << test->countTestCases() << std::endl;
+		std::cout << "Failed Tests : " << m_failedTestCnt << std::endl;
 	}
 
 private:
