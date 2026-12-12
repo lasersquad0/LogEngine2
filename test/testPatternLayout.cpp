@@ -46,13 +46,34 @@ void PatternTest::tearDown()
 
 }
 
+// check default patterns
 void PatternTest::testLog0()
 {
 	PatternLayout layout;
 	LogEvent event(nullptr, "message", llCritical, 1, FixedTime);
 	Properties props;
 	std::string res = layout.Format(event, props);
-	CPPUNIT_ASSERT_EQUAL(std::string(" message"), CutLogLine(res));
+	CPPUNIT_ASSERT_EQUAL(std::string("*!* 01/01/70 03:09:15 #1: message"), res);
+
+	event.msgLevel = llError;
+	res = layout.Format(event, props);
+	CPPUNIT_ASSERT_EQUAL(std::string("E! 01/01/70 03:09:15 #1: message"), res);
+
+	event.msgLevel = llWarning;
+	res = layout.Format(event, props);
+	CPPUNIT_ASSERT_EQUAL(std::string("W# 01/01/70 03:09:15 #1: message"), res);
+
+	event.msgLevel = llInfo;
+	res = layout.Format(event, props);
+	CPPUNIT_ASSERT_EQUAL(std::string("I 01/01/70 03:09:15 #1: message"), res);
+
+	event.msgLevel = llDebug;
+	res = layout.Format(event, props);
+	CPPUNIT_ASSERT_EQUAL(std::string("D 01/01/70 03:09:15 #1: message"), res);
+
+	event.msgLevel = llTrace;
+	res = layout.Format(event, props);
+	CPPUNIT_ASSERT_EQUAL(std::string("T 01/01/70 03:09:15 #1: message"), res);
 
 }
 
