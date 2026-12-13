@@ -17,8 +17,18 @@ Description:
 **************************************************************************
 
 2027- XXXXX v1.07
+[+] Added possibility to build LogEngine with cmake tool (CMakeLists.txt files added to needed folders)
 [+] Log file name can now contain placeholder %PID% that will be replaced by actual process ID during opening log file by file sink
 [+] Log file name can now contain one parameter that will be formatted by std::format() as date-time data (chrono format string). Example of such file name: applogfile_{:%Y%m%d_%H%M}.log    
+[*] DynamicArrays.h - methods of all classes that by nature const are marked with const specifier.
+[+] TStream operators << and >> can now work with pointers. Pointers are saved as integer values (excepr for char* and wchar_t*).
+[+] TStream - added manupulator LogEngine::endl, similar to std::endl.
+[*] Fixed bug in InitFromFile when improper patterns were set for logger by default (when no patters were specified in .lfg file)
+[*] Improved description of loggers parameters in .lfg file (see )
+[*] Updated tests according to latest changes and bug fixes (added testFileSink.cpp for testing Sinks)
+[*] CHANGELOG file renamed to ChangeLog.txt
+[*] Implementation of StringReplace function completely rewritten for better speed.
+[+] Added parameter Append into TFileStream constructor that creates file stream in append mode.
 
 2026-06-21 v1.06
 [+] Added std::locale support into Logger class, see method Imbue(). Added tests.
