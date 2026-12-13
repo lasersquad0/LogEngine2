@@ -16,8 +16,7 @@ Description:
 
 **************************************************************************
 
-2027- XXXXX v1.07
-[+] Added possibility to build LogEngine with cmake tool (CMakeLists.txt files added to needed folders)
+2027-12-13 v1.07
 [+] Log file name can now contain placeholder %PID% that will be replaced by actual process ID during opening log file by file sink
 [+] Log file name can now contain one parameter that will be formatted by std::format() as date-time data (chrono format string). Example of such file name: applogfile_{:%Y%m%d_%H%M}.log    
 [*] DynamicArrays.h - methods of all classes that by nature const are marked with const specifier.
@@ -30,7 +29,9 @@ Description:
 [*] Implementation of StringReplace function completely rewritten for better speed.
 [+] Added parameter Append into TFileStream constructor that creates file stream in append mode.
 
-2026-06-21 v1.06
+
+2026-10-21 v1.06
+[+] Migrated to CMake build system for Linux.
 [+] Added std::locale support into Logger class, see method Imbue(). Added tests.
 [*] Fixed bug in work with va_list when compiled in CBuilder
 [+] Added OutputDebugSink class that sends messages via WIN API call OutputDebugStringA. 
